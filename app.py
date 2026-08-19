@@ -12,9 +12,8 @@ from collections import defaultdict
 BUCKET_NAME = "gsl_2026_field_photos"
 CSV_SITES = 'AllUniqueSites.csv'
 
-st.set_page_config(layout="wide", page_title="Lakebed Field Explorer")
+st.set_page_config(layout="wide", page_title="GSL Fieldwork Photo Explorer", page_icon="📸")
 
-# --- 1. Authenticate with Google Cloud ---
 @st.cache_resource
 def get_gcs_client():
     raw_json = st.secrets["textkey"]
@@ -26,7 +25,6 @@ def get_gcs_client():
 client = get_gcs_client()
 bucket = client.bucket(BUCKET_NAME)
 
-# --- 2. Load Data ---
 @st.cache_data(ttl=60)
 def load_data():
     df_sites = pd.read_csv(CSV_SITES)
@@ -46,7 +44,6 @@ if 'selected_site' not in st.session_state:
 def update_site_from_dropdown():
     st.session_state.selected_site = st.session_state.site_selector
 
-# --- 3. Top Section: Map & Navigation ---
 st.title("Lakebed Field Explorer")
 
 site_list = ["None"] + df_sites[site_col].unique().tolist()
@@ -103,7 +100,7 @@ if map_data.get("last_object_clicked"):
             st.session_state.selected_site = new_site
             st.rerun()
 
-# --- 4. Bottom Section: Timeline Photo Gallery ---
+# --- Bottom Section: Timeline Photo Gallery ---
 st.markdown("---")
 st.subheader("📸 Photo Timeline Gallery")
 
@@ -120,11 +117,9 @@ else:
             remainder = base_name[len(st.session_state.selected_site):].strip('-')
             date_str = remainder.split('-')[0]
             
-            # --- DATE TYPO ARMOR ---
-            # 1. Handle common internal typos (like 20206 instead of 2026)
             date_str = date_str.replace('20206', '2026')
             
-            # 2. Automatically drop accidental trailing zeros or letters (e.g., '060120260' -> '06012026')
+            # Automatically drop accidental trailing zeros or letters (e.g., '060120260' -> '06012026')
             if len(date_str) > 8:
                 date_str = date_str[:8]
             

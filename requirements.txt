@@ -1,0 +1,6 @@
+streamlit
+pandas
+folium
+streamlit-folium
+google-cloud-storage
+google-auth
